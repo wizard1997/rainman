@@ -15,6 +15,7 @@ from src.clawdbot.strategies.extreme_value import ExtremeValueStrategy
 from src.clawdbot.strategies.momentum import MomentumStrategy
 from src.clawdbot.strategies.correlation import CorrelationStrategy
 from src.clawdbot.strategies.volatility import VolatilityStrategy
+from src.clawdbot.strategies.daily_grind import DailyGrindStrategy
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +31,7 @@ class StrategyRegistry:
         "momentum": MomentumStrategy,
         "correlation": CorrelationStrategy,
         "volatility": VolatilityStrategy,
+        "daily_grind": DailyGrindStrategy,
     }
     
     @classmethod

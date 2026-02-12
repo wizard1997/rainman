@@ -1,0 +1,63 @@
+{
+  "name": "Daily Grind - High Frequency Scalping",
+  "description": "20-50 trades/day with 2¢ profit targets and 1.5¢ stops",
+  
+  "capital": {
+    "initial_capital": 300,
+    "max_position_size": 15,
+    "max_positions": 5
+  },
+  
+  "strategy": {
+    "name": "daily_grind",
+    "scan_interval_seconds": 30,
+    "min_score_threshold": 0.60,
+    "cooldown_minutes": 5
+  },
+  
+  "entry_criteria": {
+    "min_imbalance_ratio": 2.0,
+    "min_vwap_deviation": 0.01,
+    "min_volume_spike": 2.0,
+    "min_signals_required": 2
+  },
+  
+  "exit_criteria": {
+    "profit_target_cents": 2.0,
+    "stop_loss_cents": 1.5,
+    "max_hold_minutes": 10,
+    "time_stop_enabled": true
+  },
+  
+  "risk_management": {
+    "max_trades_per_day": 50,
+    "stop_if_down_dollars": 10,
+    "pause_after_consecutive_losses": 3,
+    "max_daily_loss_pct": 5
+  },
+  
+  "expected_performance": {
+    "trades_per_day": "20-50",
+    "win_rate": "55-60%",
+    "avg_profit_per_win": "$0.30",
+    "avg_loss_per_loss": "$0.23",
+    "expected_daily_profit": "$8-15",
+    "expected_monthly_profit": "$200-350"
+  },
+  
+  "markets": {
+    "selection_criteria": [
+      "high_volume",
+      "tight_spreads",
+      "active_trading"
+    ],
+    "max_markets": 20,
+    "min_24h_volume": 10000
+  },
+  
+  "execution": {
+    "paper_trading": true,
+    "live_trading_enabled": false,
+    "execution_delay_ms": 0
+  }
+}

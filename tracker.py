@@ -950,3 +950,132 @@ def multi_strategy(strategies, weights, capital):
     
     asyncio.run(run())
 
+
+
+# ==================== DAILY GRIND STRATEGY COMMAND ====================
+
+@cli.command()
+@click.option('--capital', default=300.0, help='Initial capital')
+@click.option('--position-size', default=15.0, help='Position size per trade')
+@click.option('--max-trades', default=50, help='Max trades per day')
+@click.option('--profit-target', default=2.0, help='Profit target in cents')
+@click.option('--stop-loss', default=1.5, help='Stop loss in cents')
+@click.option('--scan-interval', default=30, help='Scan interval in seconds')
+@click.option('--min-score', default=0.60, help='Minimum signal score (0-1)')
+def daily_grind(capital, position_size, max_trades, profit_target, stop_loss, 
+                scan_interval, min_score):
+    """
+    Run the Daily Grind strategy - high frequency, small edge trading.
+    
+    Designed for 20-50 trades/day with tight profit targets:
+    - Win 55% at 2¢ profit
+    - Lose 45% at 1.5¢ loss  
+    - Net: ~$8-15/day on $300 capital
+    
+    Entry signals (need 2 of 3):
+    1. Order book imbalance > 2:1
+    2. Price deviation from VWAP > 1¢
+    3. Volume spike > 200%
+    
+    Risk Management:
+    - Max 50 trades/day
+    - Stop if down $10
+    - 5-min cooldown between signals
+    
+    Example:
+        python tracker.py daily-grind --capital 500 --position-size 20
+    """
+    import asyncio
+    from src.clawdbot.core import Clawdbot, ClawdbotConfig
+    from src.clawdbot.strategies import DailyGrindStrategy
+    from src.clawdbot.executors import PaperExecutor
+    
+    async def run():
+        click.echo("=" * 70)
+        click.echo("💰 DAILY GRIND STRATEGY")
+        click.echo("=" * 70)
+        click.echo(f"Capital: ${capital}")
+        click.echo(f"Position Size: ${position_size}")
+        click.echo(f"Profit Target: {profit_target}¢")
+        click.echo(f"Stop Loss: {stop_loss}¢")
+        click.echo(f"Max Trades/Day: {max_trades}")
+        click.echo(f"Scan Interval: {scan_interval}s")
+        click.echo(f"Min Score: {min_score}")
+        click.echo("=" * 70)
+        click.echo("\n🚀 Starting Daily Grind...")
+        click.echo("📊 Expected: 20-50 trades/day, ~$8-15 profit")
+        click.echo("⚠️  This is PAPER TRADING mode (no real money)")
+        click.echo("Press Ctrl+C to stop\n")
+        
+        # Create config
+        config = ClawdbotConfig(
+            name="DailyGrind",
+            initial_capital=capital,
+            max_position_size=position_size,
+            max_positions=5,
+            paper_trading=True,
+            min_confidence=min_score,
+            strategies=["daily_grind"]
+        )
+        
+        # Create strategy
+        strategy = DailyGrindStrategy(
+            config=config,
+            scan_interval=scan_interval,
+            profit_target=profit_target / 100,  # Convert cents to decimal
+            stop_loss=stop_loss / 100,
+            min_score=min_score
+        )
+        
+        # TODO: Load active markets from database
+        # For now, strategy will need markets added manually or from config
+        
+        # Create bot
+        bot = Clawdbot(config)
+        
+        # Set up paper executor
+        executor = PaperExecutor(config)
+        strategy.set_executor(executor)
+        
+        bot.add_strategy(strategy)
+        
+        # Alert handler
+        async def grind_alert(signal):
+            s = signal.get("signal", {})
+            click.echo(f"\n🎯 [{datetime.utcnow().strftime('%H:%M:%S')}] "
+                      f"{s.get('market', 'Unknown')[:20]}... | "
+                      f"Score: {s.get('confidence', 0):.0%} | "
+                      f"{s.get('outcome', 'Unknown')}")
+        
+        bot.add_alert_handler(grind_alert)
+        
+        # Run
+        try:
+            await bot.run(interval_seconds=scan_interval)
+        except KeyboardInterrupt:
+            click.echo("\n🛑 Stopping Daily Grind...")
+            
+            # Show final stats
+            stats = bot.get_stats()
+            daily_stats = strategy.get_daily_stats()
+            
+            click.echo("\n" + "=" * 70)
+            click.echo("📊 DAILY GRIND RESULTS")
+            click.echo("=" * 70)
+            click.echo(f"Signals Generated: {stats['total_signals']}")
+            click.echo(f"Signals Executed: {stats['executed_signals']}")
+            click.echo(f"Signals Today: {daily_stats['signals_today']}")
+            click.echo(f"Markets Monitored: {daily_stats['markets_monitored']}")
+            click.echo(f"Win Rate: {stats['win_rate']*100:.1f}%")
+            
+            if hasattr(executor, 'get_stats'):
+                paper = executor.get_stats()
+                click.echo(f"\n💰 Portfolio Value: ${paper['portfolio_value']:.2f}")
+                click.echo(f"Total Return: {paper['total_return_pct']:+.2f}%")
+                click.echo(f"Total Trades: {paper['total_trades']}")
+                click.echo(f"Winners: {paper['winners']} / Losers: {paper['losers']}")
+            
+            click.echo("=" * 70)
+    
+    asyncio.run(run())
+

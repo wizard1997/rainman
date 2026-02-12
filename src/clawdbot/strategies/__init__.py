@@ -7,6 +7,7 @@ from src.clawdbot.strategies.extreme_value import ExtremeValueStrategy
 from src.clawdbot.strategies.momentum import MomentumStrategy
 from src.clawdbot.strategies.correlation import CorrelationStrategy
 from src.clawdbot.strategies.volatility import VolatilityStrategy
+from src.clawdbot.strategies.daily_grind import DailyGrindStrategy
 
 # Composite and registry
 from src.clawdbot.strategies.composite import CompositeStrategy, create_composite_preset
@@ -20,6 +21,7 @@ __all__ = [
     "MomentumStrategy",
     "CorrelationStrategy",
     "VolatilityStrategy",
+    "DailyGrindStrategy",
     
     # Composite and registry
     "CompositeStrategy",

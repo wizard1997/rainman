@@ -1,0 +1,63 @@
+{
+  "name": "Multi-Strategy Composite Bot",
+  "description": "Combines extreme value, momentum, and smart money strategies",
+  
+  "capital": {
+    "initial_capital": 100,
+    "max_position_size": 10,
+    "max_positions": 5
+  },
+  
+  "composite_strategy": {
+    "preset": "custom",
+    "strategies": [
+      "extreme_value",
+      "momentum", 
+      "smart_money",
+      "divergence_arb"
+    ],
+    "weights": {
+      "extreme_value": 0.35,
+      "momentum": 0.25,
+      "smart_money": 0.20,
+      "divergence_arb": 0.20
+    },
+    "min_composite_score": 0.55
+  },
+  
+  "strategy_configs": {
+    "extreme_value": {
+      "entry_low": 0.10,
+      "entry_high": 0.90,
+      "exit_low": 0.35,
+      "exit_high": 0.65,
+      "stop_low": 0.05,
+      "stop_high": 0.95
+    },
+    "momentum": {
+      "lookback": 5,
+      "threshold": 0.10,
+      "strong_threshold": 0.15,
+      "max_hold": 30
+    },
+    "smart_money": {
+      "track_top_n": 20,
+      "min_position_size": 5000
+    },
+    "divergence_arb": {
+      "threshold": 0.08,
+      "min_correlation": 0.75
+    }
+  },
+  
+  "execution": {
+    "paper_trading": true,
+    "mode": "composite"
+  },
+  
+  "risk_management": {
+    "max_daily_loss": 30,
+    "max_drawdown_pct": 25,
+    "cooldown_after_loss_minutes": 30
+  }
+}

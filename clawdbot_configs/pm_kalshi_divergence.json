@@ -1,0 +1,56 @@
+{
+  "name": "PM-Kalshi Divergence Hunter",
+  "description": "Detects price divergences between Polymarket and Kalshi for arbitrage opportunities",
+  
+  "capital": {
+    "initial_capital": 100.0,
+    "max_position_size": 10.0,
+    "max_positions": 5,
+    "max_daily_loss": 30.0,
+    "max_drawdown_pct": 25.0
+  },
+  
+  "signal_filters": {
+    "min_confidence": 0.65,
+    "min_signal_strength": "MEDIUM",
+    "min_divergence_pct": 5.0,
+    "min_correlation": 0.75
+  },
+  
+  "execution": {
+    "paper_trading": true,
+    "execution_delay_seconds": 0,
+    "mode": "alert_and_paper"
+  },
+  
+  "platforms": ["polymarket", "kalshi"],
+  
+  "market_pairs": [
+    {
+      "name": "Fed Rate Decision Jan",
+      "pm_condition_id": "0x...",
+      "kalshi_ticker": "KXRAISE-250131",
+      "category": "economics",
+      "expected_correlation": 0.9
+    }
+  ],
+  
+  "scanning": {
+    "interval_seconds": 30,
+    "markets_per_scan": 50
+  },
+  
+  "alerts": {
+    "webhooks": [],
+    "discord": null,
+    "telegram": null,
+    "console": true
+  },
+  
+  "safeguards": {
+    "enabled": true,
+    "max_trades_per_hour": 10,
+    "cooldown_after_loss_minutes": 30,
+    "stop_trading_if_drawdown_exceeds": 20.0
+  }
+}

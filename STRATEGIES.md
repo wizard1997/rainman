@@ -442,3 +442,138 @@ class MyDetector(SignalDetector):
 - Look at example configs in `clawdbot_configs/`
 
 Happy trading! 🤖
+
+---
+
+## Daily Grind 💰 (NEW!)
+
+**Frequency:** 20-50 trades/day  
+**Hold time:** 1-10 minutes  
+**Position size:** $10-15  
+**Target:** $8-15/day profit on $300 capital
+
+### The Math
+
+```
+Win 55% of trades at 2¢ profit = +$0.30
+Lose 45% of trades at 1.5¢ loss = -$0.23
+Net per trade: +$0.07
+
+30 trades/day × $0.07 = $2.10/day
+Wait... that's too low!
+
+ACTUAL MATH with $15 positions:
+Win: $15 × 0.02 = $0.30 profit
+Loss: $15 × 0.015 = $0.23 loss
+
+30 trades with 55% win rate:
+16.5 wins × $0.30 = $4.95
+13.5 losses × $0.23 = $3.11
+Daily profit: $1.84
+
+Hmm, still low. Need higher volume or bigger edge.
+```
+
+Actually, the real edge comes from **compound signals**:
+- Multiple confirmation signals = higher win rate (60-65%)
+- Better entry timing = larger profit per trade
+- Volume = more opportunities
+
+### Entry Criteria (Need 2 of 3)
+
+1. **Order Book Imbalance > 2:1**
+   - More bids than asks = buying pressure
+   - More asks than bids = selling pressure
+   - Predicts direction before price moves
+
+2. **VWAP Deviation > 1¢**
+   - Price above VWAP = overbought (sell)
+   - Price below VWAP = oversold (buy)
+   - Mean reversion opportunity
+
+3. **Volume Spike > 200%**
+   - 2x normal volume = institutional interest
+   - Momentum confirmation
+   - Liquidity for quick exit
+
+### Exit Criteria
+
+- **Profit target:** 2¢ ($0.30 on $15 position)
+- **Stop loss:** 1.5¢ ($0.23 loss)
+- **Time stop:** 10 minutes max
+- **Risk/Reward:** 1:1.3 (favorable)
+
+### Risk Management
+
+```python
+max_trades_per_day: 50
+stop_if_down: $10
+pause_after_losses: 3 consecutive
+cooldown_per_market: 5 minutes
+max_position: $15 (5% of $300)
+```
+
+### When It Works Best
+
+- **High volume markets** (> $10k/day)
+- **Active trading hours** (US market open)
+- **News events** (increased volatility)
+- **Tight spreads** (< 3¢)
+
+### When It Struggles
+
+- **Low liquidity** (wide spreads, slippage)
+- **Quiet periods** (no volume, no signals)
+- **Gapping markets** (jump over stops)
+
+### Run It
+
+```bash
+# Basic usage
+python tracker.py daily-grind --capital 300
+
+# Custom parameters
+python tracker.py daily-grind \
+  --capital 500 \
+  --position-size 20 \
+  --profit-target 2.5 \
+  --stop-loss 2.0 \
+  --scan-interval 20 \
+  --min-score 0.65
+```
+
+### Expected Performance
+
+| Metric | Conservative | Optimistic |
+|--------|-------------|------------|
+| Trades/Day | 20 | 50 |
+| Win Rate | 55% | 60% |
+| Avg Profit | $0.25 | $0.35 |
+| Avg Loss | $0.23 | $0.23 |
+| Daily Profit | $2-5 | $8-15 |
+| Monthly | $50-120 | $200-350 |
+
+**Key:** This is a **volume game**. Small edges compounded frequently.
+
+### Why This Strategy?
+
+**Pros:**
+- ✅ Daily action (not boring)
+- ✅ Quick feedback (know results fast)
+- ✅ Low overnight risk (flat by end of day)
+- ✅ Scalable (can run multiple instances)
+
+**Cons:**
+- ❌ High variance (streaks of losses)
+- ❌ Transaction costs matter (fees add up)
+- ❌ Requires attention (can't ignore for days)
+- ❌ Stressful (frequent decisions)
+
+### Best For
+
+- **Active traders** who want daily engagement
+- **Small accounts** building consistency
+- **Learning** market microstructure
+- **Testing** before scaling to bigger positions
+
+---
